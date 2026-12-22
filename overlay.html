@@ -5,6 +5,116 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RSP Kabaddi OBS Overlay</title>
   <link rel="stylesheet" href="css/overlay.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@500;700&display=swap');
+
+:root{
+  --a:#ff6a13; --a2:#b3200f;
+  --b:#10c4f0; --b2:#0b3fae;
+  --navy:#070d2b; --gold:#ffd23f;
+  --u:calc(100vw / 1920); /* 1 unit = 1px on a 1920 wide canvas */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:Teko,"Arial Narrow",sans-serif;color:#fff;text-transform:uppercase}
+
+.scoreboard{
+  position:absolute;left:50%;bottom:calc(48*var(--u));translate:-50% 0;
+  width:calc(1500*var(--u));height:calc(124*var(--u));
+  display:grid;grid-template-columns:1fr calc(170*var(--u)) 1fr;
+  filter:drop-shadow(0 calc(10*var(--u)) calc(18*var(--u)) #000a);
+}
+.side{
+  --c:var(--a);--c2:var(--a2);
+  position:relative;isolation:isolate;display:flex;align-items:center;min-width:0;
+  gap:calc(20*var(--u));padding-left:calc(22*var(--u));
+  animation:in-a .9s .35s cubic-bezier(.16,1,.3,1) both;
+}
+.side-b{--c:var(--b);--c2:var(--b2);padding:0 calc(22*var(--u)) 0 0;animation-name:in-b}
+
+/* angled body */
+.side::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:
+    linear-gradient(var(--c),var(--c)) bottom/100% calc(8*var(--u)) no-repeat,
+    linear-gradient(#ffffff1f,#fff0 50%,#0004),
+    linear-gradient(100deg,var(--c2),var(--navy) 75%);
+  clip-path:polygon(0 0,100% 0,calc(100% - 36*var(--u)) 100%,36px 100%,0 70%);
+}
+.side-b::before{transform:scaleX(-1)}
+/* moving light sweep */
+.side::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 40%,#fff6 50%,transparent 60%) no-repeat;
+  background-size:300% 100%;background-position:120% 0;
+  clip-path:polygon(0 0,100% 0,calc(100% - 36*var(--u)) 100%,0 100%);
+  animation:sweep 7s ease-in-out 1.5s infinite;
+}
+.side-b::after{transform:scaleX(-1);animation-delay:2s}
+
+.logo{
+  flex:none;width:calc(100*var(--u));height:calc(100*var(--u));object-fit:contain;
+  padding:calc(8*var(--u));border-radius:50%;
+  background:radial-gradient(#fff 60%,#dfe5f5);
+  border:calc(4*var(--u)) solid var(--c);
+}
+.team-copy{flex:1;min-width:0}
+.team-copy strong{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:calc(66*var(--u));font-weight:700;line-height:1.1;
+  text-shadow:0 calc(3*var(--u)) 0 #0008;
+}
+.align-right{text-align:right}
+
+.points{
+  flex:none;width:calc(150*var(--u));height:100%;display:grid;place-items:center;
+  font-size:calc(116*var(--u));font-weight:700;line-height:1;padding-top:calc(10*var(--u));
+  font-variant-numeric:tabular-nums;color:var(--navy);
+  background:linear-gradient(#fff,#d9e2f7);
+  clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);
+  margin-right:calc(18*var(--u));
+}
+.side-b .points{margin:0 0 0 calc(18*var(--u));clip-path:polygon(0 0,86% 0,100% 100%,14% 100%)}
+
+.emblem{
+  align-self:end;justify-self:center;z-index:2;
+  width:calc(176*var(--u));height:calc(150*var(--u));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#fff0a8,var(--gold) 40%,#c98a00);color:var(--navy);
+  clip-path:polygon(50% 0,100% 20%,100% 80%,50% 100%,0 80%,0 20%);
+  animation:drop .8s cubic-bezier(.34,1.56,.64,1) both;
+}
+.emblem b{font-size:calc(72*var(--u));line-height:.8}
+.emblem span{font-size:calc(34*var(--u));line-height:1}
+
+/* leader glow */
+.side.leading .points{background:linear-gradient(#fff3b0,var(--gold))}
+
+/* score event */
+.side.scored .points{animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
+.side.scored::before{animation:flash 1.2s ease-out}
+.burst{
+  position:absolute;bottom:calc(100% + 14*var(--u));left:0;right:0;margin:auto;
+  width:max-content;padding:calc(10*var(--u)) calc(54*var(--u)) 0;
+  font-size:calc(58*var(--u));font-weight:700;line-height:1.1;
+  background:linear-gradient(100deg,var(--c2),var(--c));
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
+  animation:burst 2.4s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes in-a{from{opacity:0;transform:translateX(45%)}}
+@keyframes in-b{from{opacity:0;transform:translateX(-45%)}}
+@keyframes drop{from{opacity:0;transform:translateY(60%) scale(.3) rotate(-20deg)}}
+@keyframes sweep{0%{background-position:120% 0}30%,100%{background-position:-20% 0}}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.35);filter:brightness(1.4)}100%{transform:scale(1)}}
+@keyframes flash{20%,50%{filter:brightness(2.4)}35%{filter:brightness(1.1)}}
+@keyframes burst{
+  0%{opacity:0;transform:translateY(100%) scaleX(.3)}
+  15%,80%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-40%)}
+}
+
+</style>
 </head>
 <body>
   <main id="scoreboard" class="scoreboard">
@@ -13,6 +123,7 @@
       <div class="team-copy"><strong id="name-a">TEAM A</strong></div>
       <strong id="points-a" class="points">0</strong>
     </section>
+    <div class="emblem" aria-hidden="true"><b>RSP</b><span>KABADDI</span></div>
     <section class="side side-b">
       <strong id="points-b" class="points">0</strong>
       <div class="team-copy align-right"><strong id="name-b">TEAM B</strong></div>
@@ -20,5 +131,49 @@
     </section>
   </main>
   <script type="module" src="js/overlay.js"></script>
+  <script> 
+// Visual effects only. Watches the scores your overlay.js writes.
+(() => {
+  const sides = ['a', 'b'].map(k => {
+    const points = document.getElementById('points-' + k);
+    return { points, el: points.closest('.side'), last: Number(points.textContent) || 0 };
+  });
+
+  function update(side) {
+    const now = Number(side.points.textContent) || 0;
+    const gain = now - side.last;
+    if (!gain) return;
+    side.last = now;
+
+    const [a, b] = sides;
+    a.el.classList.toggle('leading', a.last > b.last);
+    b.el.classList.toggle('leading', b.last > a.last);
+    if (gain < 0) return; // corrections and resets stay quiet
+
+    side.el.classList.remove('scored');
+    void side.el.offsetWidth; // restart the animation
+    side.el.classList.add('scored');
+
+    side.el.querySelector('.burst')?.remove();
+    const burst = document.createElement('div');
+    burst.className = 'burst';
+    burst.textContent = `+${gain} ${gain === 1 ? 'point' : 'points'}`;
+    side.el.append(burst);
+    burst.addEventListener('animationend', () => burst.remove());
+  }
+
+  sides.forEach(side => new MutationObserver(() => update(side))
+    .observe(side.points, { childList: true, characterData: true, subtree: true }));
+
+  // Test mode: open index.html?demo
+  if (new URLSearchParams(location.search).has('demo')) {
+    setInterval(() => {
+      const side = sides[Math.random() < .5 ? 0 : 1];
+      side.points.textContent = side.last + 1 + Math.floor(Math.random() * 3);
+    }, 3000);
+  }
+})();
+</script>
 </body>
 </html>
+
