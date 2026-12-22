@@ -3,61 +3,41 @@ import { db } from "./firebase.js";
 
 import {
     doc,
-    onSnapshot,
-    getDoc
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    getDoc,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/*
-    RSP KABADDI BROADCAST OVERLAY
-    Real-time Firestore listener
-*/
+const $ = id => document.getElementById(id);
 
-const elements = {
-    team1Name: document.getElementById("team1Name"),
-    team2Name: document.getElementById("team2Name"),
-
-    team1Score: document.getElementById("team1Score"),
-    team2Score: document.getElementById("team2Score"),
-
-    team1Logo: document.getElementById("team1Logo"),
-    team2Logo: document.getElementById("team2Logo")
+const ui = {
+    scoreboard: $("scoreboard"),
+    team1Name: $("team1Name"),
+    team2Name: $("team2Name"),
+    team1Score: $("team1Score"),
+    team2Score: $("team2Score"),
+    team1Logo: $("team1Logo"),
+    team2Logo: $("team2Logo")
 };
 
-let previousScores = {
-    team1: null,
-    team2: null
-};
+let previousScores = { A: null, B: null };
+let teamCache = new Map();
+let currentTeams = "";
+let renderVersion = 0;
 
-let activeListener = null;
-let currentMatchId = null;
-let matchVersion = 0;
-
-function animateScore(element, direction) {
+function animateScore(element, previous, next) {
     element.classList.remove("score-up", "score-down");
 
-    // Restart CSS animation
+    if (previous === null || previous === next) return;
+
     void element.offsetWidth;
 
     element.classList.add(
-        direction === "up" ? "score-up" : "score-down"
+        next > previous ? "score-up" : "score-down"
     );
 
     setTimeout(() => {
         element.classList.remove("score-up", "score-down");
     }, 700);
-}
-
-function updateScore(element, newScore, previousScore, side) {
-    element.textContent = String(newScore).padStart(2, "0");
-
-    if (previousScore === null || newScore === previousScore) {
-        return;
-    }
-
-    animateScore(
-        element,
-        newScore > previousScore ? "up" : "down"
-    );
 }
 
 function updateLogo(element, logo) {
@@ -66,7 +46,7 @@ function updateLogo(element, logo) {
         return;
     }
 
-    if (element.src === logo) return;
+    if (element.getAttribute("src") === logo) return;
 
     element.classList.remove("logo-change");
 
@@ -77,161 +57,148 @@ function updateLogo(element, logo) {
     };
 
     element.onerror = () => {
+        console.error("Logo loading failed:", logo);
         element.removeAttribute("src");
     };
 
     element.src = logo;
 }
 
-async function getTeam(teamId) {
-    if (!teamId) return null;
+async function getTeam(id) {
+    if (!id) return null;
 
-    try {
-        const teamRef = doc(db, "teams", teamId);
-        const teamSnap = await getDoc(teamRef);
-
-        if (!teamSnap.exists()) return null;
-
-        return teamSnap.data();
-    } catch (error) {
-        console.error("Team fetch error:", error);
-        return null;
+    if (teamCache.has(id)) {
+        return teamCache.get(id);
     }
+
+    const snapshot = await getDoc(doc(db, "teams", id));
+
+    if (!snapshot.exists()) return null;
+
+    const team = snapshot.data();
+    teamCache.set(id, team);
+
+    return team;
 }
 
-async function updateBroadcast(matchData, version) {
-    const team1 = await getTeam(matchData.team1Id);
-    const team2 = await getTeam(matchData.team2Id);
+async function renderMatch(match) {
+    const version = ++renderVersion;
 
-    // Ignore outdated asynchronous team fetches
-    if (version !== matchVersion) return;
-
-    if (!team1 || !team2) {
-        console.warn("Team information unavailable.");
+    if (!match?.teamA || !match?.teamB) {
+        showEmptyState();
         return;
     }
 
-    elements.team1Name.textContent =
-        team1.name || "TEAM ONE";
+    try {
+        const teamKey = `${match.teamA}|${match.teamB}`;
 
-    elements.team2Name.textContent =
-        team2.name || "TEAM TWO";
+        let teamA, teamB;
 
-    updateLogo(
-        elements.team1Logo,
-        team1.logo || ""
-    );
+        if (teamKey === currentTeams) {
+            teamA = teamCache.get(match.teamA);
+            teamB = teamCache.get(match.teamB);
+        } else {
+            [teamA, teamB] = await Promise.all([
+                getTeam(match.teamA),
+                getTeam(match.teamB)
+            ]);
+        }
 
-    updateLogo(
-        elements.team2Logo,
-        team2.logo || ""
-    );
+        if (version !== renderVersion) return;
 
-    const score1 = Number(matchData.team1Score ?? 0);
-    const score2 = Number(matchData.team2Score ?? 0);
+        ui.team1Name.textContent = teamA?.name || "TEAM A";
+        ui.team2Name.textContent = teamB?.name || "TEAM B";
 
-    updateScore(
-        elements.team1Score,
-        score1,
-        previousScores.team1,
-        "team1"
-    );
+        updateLogo(ui.team1Logo, teamA?.logo);
+        updateLogo(ui.team2Logo, teamB?.logo);
 
-    updateScore(
-        elements.team2Score,
-        score2,
-        previousScores.team2,
-        "team2"
-    );
+        currentTeams = teamKey;
 
-    previousScores.team1 = score1;
-    previousScores.team2 = score2;
+        const scoreA = Number(match.scoreA) || 0;
+        const scoreB = Number(match.scoreB) || 0;
+
+        animateScore(
+            ui.team1Score,
+            previousScores.A,
+            scoreA
+        );
+
+        animateScore(
+            ui.team2Score,
+            previousScores.B,
+            scoreB
+        );
+
+        ui.team1Score.textContent =
+            String(scoreA).padStart(2, "0");
+
+        ui.team2Score.textContent =
+            String(scoreB).padStart(2, "0");
+
+        previousScores = {
+            A: scoreA,
+            B: scoreB
+        };
+
+        // Follow the controller's graphics visibility setting.
+        const mode = match.broadcast?.displayMode || "scoreboard";
+
+        ui.scoreboard.style.display =
+            mode === "hidden" ? "none" : "flex";
+
+    } catch (error) {
+        console.error("Overlay rendering error:", error);
+    }
 }
 
 function showEmptyState() {
-    elements.team1Name.textContent = "TEAM ONE";
-    elements.team2Name.textContent = "TEAM TWO";
+    renderVersion++;
 
-    elements.team1Score.textContent = "00";
-    elements.team2Score.textContent = "00";
+    ui.team1Name.textContent = "TEAM ONE";
+    ui.team2Name.textContent = "TEAM TWO";
 
-    elements.team1Logo.removeAttribute("src");
-    elements.team2Logo.removeAttribute("src");
+    ui.team1Score.textContent = "00";
+    ui.team2Score.textContent = "00";
 
-    previousScores.team1 = null;
-    previousScores.team2 = null;
+    ui.team1Logo.removeAttribute("src");
+    ui.team2Logo.removeAttribute("src");
+
+    ui.scoreboard.style.display = "flex";
+
+    previousScores = { A: null, B: null };
+    currentTeams = "";
 }
 
-function listenToActiveMatch() {
-    const activeMatchRef = doc(db, "matches", "active");
+function startOverlay() {
+    // Exact same Firestore document used by control.js
+    const activeRef = doc(db, "control", "activeMatch");
 
-    onSnapshot(activeMatchRef, (snapshot) => {
-        if (!snapshot.exists()) {
-            if (activeListener) {
-                activeListener();
-                activeListener = null;
+    onSnapshot(
+        activeRef,
+
+        snapshot => {
+            if (!snapshot.exists()) {
+                showEmptyState();
+                return;
             }
 
-            currentMatchId = null;
-            matchVersion++;
-            showEmptyState();
-            return;
-        }
+            const match = snapshot.data();
 
-        const activeData = snapshot.data();
-
-        if (!activeData.matchId) {
-            currentMatchId = null;
-            matchVersion++;
-            showEmptyState();
-            return;
-        }
-
-        if (activeData.matchId !== currentMatchId) {
-            if (activeListener) {
-                activeListener();
-                activeListener = null;
+            if (!match.teamA || !match.teamB) {
+                showEmptyState();
+                return;
             }
 
-            currentMatchId = activeData.matchId;
-            previousScores = {
-                team1: null,
-                team2: null
-            };
+            renderMatch(match);
+        },
 
-            showEmptyState();
+        error => {
+            console.error("Firestore connection error:", error);
 
-            const version = ++matchVersion;
-
-            const matchRef = doc(
-                db,
-                "matches",
-                currentMatchId
-            );
-
-            activeListener = onSnapshot(
-                matchRef,
-                async (matchSnapshot) => {
-                    if (!matchSnapshot.exists()) {
-                        showEmptyState();
-                        return;
-                    }
-
-                    const matchData = matchSnapshot.data();
-
-                    await updateBroadcast(
-                        matchData,
-                        version
-                    );
-                },
-                (error) => {
-                    console.error("Match listener error:", error);
-                }
-            );
+            ui.team1Name.textContent = "CONNECTION ERROR";
+            ui.team2Name.textContent = "CHECK FIRESTORE";
         }
-    }, (error) => {
-        console.error("Active match listener error:", error);
-    });
+    );
 }
 
-listenToActiveMatch();
+startOverlay();
