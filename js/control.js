@@ -11,6 +11,7 @@ const activeRef = doc(db, "control", "activeMatch");
 let teams = [];
 let fixtures = [];
 let active = null;
+const DEFAULT_BROADCAST = { displayMode: "scoreboard", tournamentTitle: "RSP KABADDI", category: "KABADDI", venue: "" };
 let selectedLogoData = "";
 let unsubscribeActive = null;
 let toastTimer;
@@ -94,6 +95,7 @@ async function loadInitial() {
   unsubscribeActive = onSnapshot(activeRef, snap => {
     active = snap.exists() ? snap.data() : null;
     renderLive();
+    renderBroadcastPanel();
     $("connection").textContent = "Firestore connected";
     $("connection").classList.add("online");
   }, err => {
@@ -111,6 +113,7 @@ async function startMatch(teamA, teamB, label, type, fixtureId = null) {
   const payload = same ? old : {
     teamA, teamB, label: label || "Live Match", type: type || "League",
     scoreA: 0, scoreB: 0, status: "live", log: [], fixtureId,
+    broadcast: old.broadcast || { ...DEFAULT_BROADCAST },
     updatedAt: serverTimestamp()
   };
   payload.label = label || payload.label || "Live Match";
@@ -203,6 +206,47 @@ async function createFixture() {
   await addDoc(fixturesRef,{teamA,teamB,round:$("fixture-round").value.trim(),number:$("fixture-number").value.trim(),status:"scheduled",createdAt:serverTimestamp()});
   $("fixture-round").value=""; $("fixture-number").value=""; toast("Fixture added.");
 }
+
+function getBroadcastSettings() {
+  return { ...DEFAULT_BROADCAST, ...(active?.broadcast || {}) };
+}
+function renderBroadcastPanel() {
+  const settings = getBroadcastSettings();
+  const fields = {
+    "broadcast-title": settings.tournamentTitle,
+    "broadcast-category": settings.category,
+    "broadcast-venue": settings.venue,
+    "broadcast-match-label": active?.label || ""
+  };
+  Object.entries(fields).forEach(([id, value]) => {
+    const field = $(id);
+    if (field && document.activeElement !== field) field.value = value || "";
+  });
+  const labels = { intro: "Match introduction", scoreboard: "Live scoreboard", hidden: "Graphics hidden" };
+  if ($("broadcast-mode-status")) $("broadcast-mode-status").textContent = labels[settings.displayMode] || labels.scoreboard;
+  document.querySelectorAll("[data-display-mode]").forEach(button => {
+    button.classList.toggle("selected", button.dataset.displayMode === settings.displayMode);
+  });
+}
+async function saveBroadcastSettings() {
+  const current = getBroadcastSettings();
+  const broadcast = {
+    ...current,
+    tournamentTitle: $("broadcast-title").value.trim() || "RSP KABADDI",
+    category: $("broadcast-category").value.trim() || "KABADDI",
+    venue: $("broadcast-venue").value.trim()
+  };
+  await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
+  toast("Introduction details saved.");
+}
+async function setBroadcastMode(mode) {
+  if (!["intro", "scoreboard", "hidden"].includes(mode)) return;
+  if (mode === "intro" && (!active?.teamA || !active?.teamB)) return toast("Load a match before showing the introduction.");
+  const broadcast = { ...getBroadcastSettings(), displayMode: mode };
+  await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
+  toast(mode === "intro" ? "Match introduction is now on OBS." : mode === "scoreboard" ? "Live scoreboard is now on OBS." : "OBS graphics hidden.");
+}
+
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
   document.querySelectorAll("main .panel").forEach(p=>p.classList.toggle("hidden",p.id!==`tab-${name}`));
@@ -243,4 +287,14 @@ $("copy-overlay").addEventListener("click",async()=>{
   await navigator.clipboard.writeText(url);toast("Overlay URL copied.");
 });
 $("overlay-url").textContent = new URL("overlay.html",location.href).href;
+
+$("save-broadcast-settings").addEventListener("click", () => saveBroadcastSettings().catch(e => toast(e.message)));
+document.querySelectorAll("[data-display-mode]").forEach(button => button.addEventListener("click", () => setBroadcastMode(button.dataset.displayMode).catch(e => toast(e.message))));
+$("copy-broadcast-overlay").addEventListener("click", async () => {
+  const url = new URL("overlay.html", location.href).href;
+  try { await navigator.clipboard.writeText(url); toast("OBS URL copied."); }
+  catch { toast(url); }
+});
+$("broadcast-overlay-url").textContent = new URL("overlay.html", location.href).href;
+
 loadInitial().catch(e=>{ $("connection").textContent="Setup required"; toast(e.message); });

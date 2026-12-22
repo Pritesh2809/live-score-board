@@ -19,6 +19,7 @@
       <button class="tab active" data-tab="live">Live Control</button>
       <button class="tab" data-tab="teams">Teams</button>
       <button class="tab" data-tab="fixtures">Fixtures</button>
+      <button class="tab" data-tab="broadcast">Broadcast</button>
       <button class="tab" data-tab="setup">Setup</button>
     </nav>
 
@@ -101,6 +102,36 @@
         <button id="create-fixture" class="btn primary">Add fixture</button>
       </div>
       <div id="fixture-list" class="fixture-list"></div>
+    </section>
+
+
+    <section id="tab-broadcast" class="panel hidden">
+      <div class="section-head"><div><p class="eyebrow">ON-AIR GRAPHICS</p><h1>Broadcast screens</h1></div><span id="broadcast-mode-status" class="pill">Scoreboard</span></div>
+      <div class="card">
+        <div class="card-title"><h2>Match introduction details</h2><span class="muted">Shown on the OBS introduction screen</span></div>
+        <div class="field-grid">
+          <label>Tournament title<input id="broadcast-title" maxlength="70" placeholder="KPR QUEENS OF KABADDI"></label>
+          <label>Match category<input id="broadcast-category" maxlength="50" placeholder="WOMEN'S KABADDI"></label>
+          <label>Venue<input id="broadcast-venue" maxlength="90" placeholder="INDOOR STADIUM, COIMBATORE"></label>
+          <label>Match label (from active match)<input id="broadcast-match-label" disabled placeholder="Load a match in Live Control"></label>
+        </div>
+        <div class="actions"><button id="save-broadcast-settings" class="btn primary">Save introduction details</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>Choose what OBS displays</h2><span class="muted">Changes appear in real time</span></div>
+        <div class="broadcast-choice-grid">
+          <button class="broadcast-choice" data-display-mode="intro"><span class="broadcast-choice-icon">✦</span><strong>Match Introduction</strong><small>Full-screen team-versus graphic</small></button>
+          <button class="broadcast-choice" data-display-mode="scoreboard"><span class="broadcast-choice-icon">▰</span><strong>Live Scoreboard</strong><small>Team names, logos and scores</small></button>
+          <button class="broadcast-choice" data-display-mode="hidden"><span class="broadcast-choice-icon">◌</span><strong>Hide Graphics</strong><small>Transparent camera feed</small></button>
+        </div>
+        <p class="hint">The introduction automatically uses the two teams selected in the active match. Add logos in the Teams tab for the full graphic.</p>
+      </div>
+      <div class="card">
+        <h2>OBS browser source</h2>
+        <p class="muted">Keep the same browser source. It now switches between the introduction, scoreboard and transparent output.</p>
+        <code id="broadcast-overlay-url" class="url-box">overlay.html</code>
+        <button id="copy-broadcast-overlay" class="btn">Copy OBS URL</button>
+      </div>
     </section>
 
     <section id="tab-setup" class="panel hidden">
