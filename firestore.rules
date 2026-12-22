@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // STARTER RULES ONLY:
+    // Public read/write is convenient for testing but lets anyone who knows
+    // the project alter teams, fixtures, and live scores.
+    // Lock down writes before a public tournament broadcast.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
