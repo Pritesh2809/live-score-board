@@ -5,472 +5,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSP Kabaddi Broadcast Overlay</title>
-<link rel="stylesheet" href="css/intro.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --orange: #ff6818;
-            --orange-dark: #9d260c;
-            --blue: #08bde9;
-            --blue-dark: #103a9d;
-            --navy: #080e2c;
-            --gold: #ffd447;
-            --scale: min(100vw / 1920, 100vh / 1080);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: transparent;
-        }
-
-        body {
-            font-family: 'Teko', sans-serif;
-            color: white;
-            text-transform: uppercase;
-        }
-
-        .scoreboard {
-            position: absolute;
-            left: 50%;
-            bottom: clamp(14px, 4.45vh, 48px);
-            transform: translateX(-50%);
-            width: min(92vw, calc(1500 * var(--scale)));
-            min-height: clamp(65px, 6.5vw, 124px);
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) clamp(65px, 8.85vw, 170px) minmax(0, 1fr);
-            filter: drop-shadow(0 8px 18px #000b);
-        }
-
-        /* TEAM PANELS */
-
-        .side {
-            --team: var(--orange);
-            --dark: var(--orange-dark);
-            position: relative;
-            isolation: isolate;
-            min-width: 0;
-            display: flex;
-            align-items: center;
-            gap: clamp(5px, 1vw, 20px);
-            padding: 8px clamp(8px, 1.15vw, 22px);
-            animation: slideInLeft .9s cubic-bezier(.16,1,.3,1) both;
-        }
-
-        .side-b {
-            --team: var(--blue);
-            --dark: var(--blue-dark);
-            animation-name: slideInRight;
-        }
-
-        .side::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -2;
-            background: linear-gradient(var(--team), var(--team)) bottom / 100% 6px no-repeat, linear-gradient(180deg, #ffffff20, transparent 60%, #0005), linear-gradient(110deg, var(--dark), var(--navy) 85%);
-            clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%, 0 75%);
-        }
-
-        .side-b::before {
-            transform: scaleX(-1);
-        }
-
-        .side::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background: linear-gradient( 110deg, transparent 40%, #ffffff65 50%, transparent 60% );
-            background-size: 300% 100%;
-            background-position: 120% 0;
-            animation: lightSweep 7s ease-in-out 1.5s infinite;
-        }
-
-        .side-b::after {
-            animation-delay: 2s;
-        }
-
-        /* TEAM LOGOS */
-
-        .logo {
-            flex-shrink: 0;
-            width: clamp(38px, 5.2vw, 100px);
-            height: clamp(38px, 5.2vw, 100px);
-            object-fit: contain;
-            padding: clamp(3px, .4vw, 8px);
-            border-radius: 50%;
-            background: radial-gradient(circle, white 58%, #dce4f5);
-            border: clamp(2px, .2vw, 4px) solid var(--team);
-            box-shadow: 0 4px 12px #0007;
-        }
-
-        /* TEAM NAME */
-
-        .team-copy {
-            flex: 1;
-            min-width: 0;
-        }
-
-            .team-copy strong {
-                display: block;
-                font-size: clamp(23px, 3.45vw, 66px);
-                font-weight: 700;
-                line-height: 1;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                text-shadow: 0 3px 5px #000a;
-            }
-
-        .align-right {
-            text-align: right;
-        }
-
-        /* SCORE */
-
-        .points {
-            flex-shrink: 0;
-            width: clamp(42px, 7.8vw, 150px);
-            height: 100%;
-            min-height: clamp(55px, 6.45vw, 124px);
-            display: grid;
-            place-items: center;
-            font-size: clamp(35px, 6vw, 116px);
-            font-weight: 700;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-            color: var(--navy);
-            background: linear-gradient(180deg, #fff, #d9e2f7);
-            clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
-            margin-right: clamp(2px, .9vw, 18px);
-            text-shadow: 0 2px 2px #fff8;
-        }
-
-        .side-b .points {
-            margin: 0 0 0 clamp(2px, .9vw, 18px);
-            clip-path: polygon(0 0, 86% 0, 100% 100%, 14% 100%);
-        }
-
-        /* CENTER EMBLEM */
-
-        .emblem {
-            align-self: center;
-            justify-self: center;
-            z-index: 3;
-            width: 100%;
-            height: 115%;
-            max-height: 150px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--navy);
-            background: linear-gradient( 150deg, #fff6bb, var(--gold) 45%, #bd7e00 );
-            clip-path: polygon( 50% 0, 100% 20%, 100% 80%, 50% 100%, 0 80%, 0 20% );
-            animation: emblemDrop .9s cubic-bezier(.34,1.56,.64,1) both;
-            filter: drop-shadow(0 5px 8px #0008);
-        }
-
-            .emblem b {
-                font-size: clamp(27px, 3.75vw, 72px);
-                line-height: .85;
-                font-weight: 700;
-            }
-
-            .emblem span {
-                font-size: clamp(12px, 1.8vw, 34px);
-                line-height: 1;
-                font-weight: 600;
-            }
-
-        /* LEADING TEAM */
-
-        .side.leading .points {
-            background: linear-gradient(180deg, #fff6bd, var(--gold));
-            box-shadow: inset 0 0 18px #ffd44780;
-        }
-
-        /* SCORE ANIMATION */
-
-        .side.scored .points {
-            animation: scorePop .75s cubic-bezier(.34,1.56,.64,1);
-        }
-
-        .side.scored::before {
-            animation: panelFlash .8s ease-out;
-        }
-
-        .burst {
-            position: absolute;
-            bottom: calc(100% + 12px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: max-content;
-            max-width: 90%;
-            padding: 5px 25px 0;
-            font-size: clamp(23px, 3vw, 58px);
-            font-weight: 700;
-            line-height: 1.1;
-            background: linear-gradient(100deg, var(--dark), var(--team));
-            clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
-            animation: burstIn 2.2s cubic-bezier(.16,1,.3,1) both;
-            pointer-events: none;
-        }
-
-        /* ANIMATIONS */
-
-        @keyframes slideInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-35%);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(35%);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes emblemDrop {
-            from {
-                opacity: 0;
-                transform: translateY(-50%) scale(.3) rotate(-20deg);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1) rotate(0);
-            }
-        }
-
-        @keyframes lightSweep {
-            0% {
-                background-position: 120% 0;
-            }
-
-            30%, 100% {
-                background-position: -20% 0;
-            }
-        }
-
-        @keyframes scorePop {
-            0% {
-                transform: scale(1);
-            }
-
-            30% {
-                transform: scale(1.3);
-                filter: brightness(1.6);
-            }
-
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        @keyframes panelFlash {
-            20%, 50% {
-                filter: brightness(2.2);
-            }
-
-            35% {
-                filter: brightness(1);
-            }
-        }
-
-        @keyframes burstIn {
-            0% {
-                opacity: 0;
-                transform: translate(-50%, 70%) scaleX(.3);
-            }
-
-            15%, 80% {
-                opacity: 1;
-                transform: translate(-50%, 0) scaleX(1);
-            }
-
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -50%) scaleX(1);
-            }
-        }
-
-        /* SMALL SCREENS */
-
-        @media (max-width: 600px) {
-            .scoreboard {
-                width: 96vw;
-                grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
-                bottom: 20px;
-            }
-
-            .side {
-                gap: 4px;
-                padding: 5px;
-            }
-
-            .team-copy strong {
-                font-size: clamp(17px, 4vw, 24px);
-            }
-
-            .points {
-                width: 34px;
-                font-size: 30px;
-                min-height: 48px;
-            }
-
-            .logo {
-                width: 32px;
-                height: 32px;
-                padding: 2px;
-            }
-
-            .emblem {
-                height: 62px;
-            }
-        }
-
-        /* ACCESSIBILITY */
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="css/overlay.css">
 </head>
-
 <body>
 
-    
-<section id="intro-screen" class="intro-screen" aria-label="Kabaddi match introduction">
-  <div class="intro-frame">
-    <header class="intro-top"><div id="intro-tournament" class="intro-tournament">RSP KABADDI</div><div id="intro-category" class="intro-category">KABADDI</div></header>
-    <main class="intro-matchup">
-      <section class="intro-team intro-team-a"><div id="intro-team-a" class="intro-team-name">TEAM A</div><div id="intro-wrap-a" class="intro-logo-wrap no-logo"><img id="intro-logo-a" class="intro-team-logo" alt="Team A logo"><span id="intro-fallback-a" class="intro-logo-fallback">A</span></div><div id="intro-short-a" class="intro-team-short">A</div></section>
-      <section class="intro-team intro-team-b"><div id="intro-team-b" class="intro-team-name">TEAM B</div><div id="intro-wrap-b" class="intro-logo-wrap no-logo"><img id="intro-logo-b" class="intro-team-logo" alt="Team B logo"><span id="intro-fallback-b" class="intro-logo-fallback">B</span></div><div id="intro-short-b" class="intro-team-short">B</div></section>
-      <div class="intro-vs" aria-hidden="true"><span>VS</span></div>
-    </main>
-    <footer id="intro-venue" class="intro-bottom">VENUE</footer>
-  </div>
-</section>
+<div class="broadcast-stage">
 
-<main id="scoreboard" class="scoreboard">
+    <div class="scoreboard" id="scoreboard">
 
-        <section class="side side-a">
-            <img id="logo-a" class="logo" alt="Team A logo">
-            <div class="team-copy">
-                <strong id="name-a">TEAM A</strong>
+        <!-- LEFT TEAM -->
+        <div class="team-section team-left">
+
+            <div class="team-logo-wrap">
+                <img id="team1Logo" src="" alt="Team 1 Logo">
             </div>
-            <strong id="points-a" class="points">0</strong>
-        </section>
 
-        <div class="emblem" aria-label="RSP Kabaddi">
-            <b>RSP</b>
-            <span>KABADDI</span>
+            <div class="team-details">
+                <div class="team-name" id="team1Name">TEAM ONE</div>
+            </div>
+
+            <div class="team-score" id="team1Score">00</div>
+
         </div>
 
-        <section class="side side-b">
-            <strong id="points-b" class="points">0</strong>
-            <div class="team-copy align-right">
-                <strong id="name-b">TEAM B</strong>
+        <!-- CENTER -->
+        <div class="center-section">
+            <div class="vs-label">VS</div>
+        </div>
+
+        <!-- RIGHT TEAM -->
+        <div class="team-section team-right">
+
+            <div class="team-score" id="team2Score">00</div>
+
+            <div class="team-details">
+                <div class="team-name" id="team2Name">TEAM TWO</div>
             </div>
-            <img id="logo-b" class="logo" alt="Team B logo">
-        </section>
 
-    </main>
+            <div class="team-logo-wrap">
+                <img id="team2Logo" src="" alt="Team 2 Logo">
+            </div>
 
-    <script type="module" src="js/overlay.js"></script>
+        </div>
 
-    <script>
-        (() => {
-            const sides = ['a', 'b'].map(k => {
-                const points = document.getElementById('points-' + k);
+        <div class="gold-line"></div>
+        <div class="shine-effect"></div>
 
-                return {
-                    points,
-                    el: points.closest('.side'),
-                    last: Number(points.textContent) || 0
-                };
-            });
+    </div>
 
-            function update(side) {
-                const now = Number(side.points.textContent) || 0;
-                const gain = now - side.last;
+</div>
 
-                if (!gain) return;
-
-                side.last = now;
-
-                const [a, b] = sides;
-
-                a.el.classList.toggle('leading', a.last > b.last);
-                b.el.classList.toggle('leading', b.last > a.last);
-
-                if (gain < 0) return;
-
-                side.el.classList.remove('scored');
-                void side.el.offsetWidth;
-                side.el.classList.add('scored');
-
-                side.el.querySelector('.burst')?.remove();
-
-                const burst = document.createElement('div');
-                burst.className = 'burst';
-                burst.textContent = `+${gain} ${gain === 1 ? 'POINT' : 'POINTS'}`;
-
-                side.el.appendChild(burst);
-
-                burst.addEventListener('animationend', () => burst.remove());
-            }
-
-            sides.forEach(side => {
-                new MutationObserver(() => update(side))
-                    .observe(side.points, {
-                        childList: true,
-                        characterData: true,
-                        subtree: true
-                    });
-            });
-
-            // Demo mode: index.html?demo
-            if (new URLSearchParams(location.search).has('demo')) {
-                setInterval(() => {
-                    const side = sides[Math.random() < .5 ? 0 : 1];
-                    side.points.textContent =
-                        side.last + 1 + Math.floor(Math.random() * 3);
-                }, 3000);
-            }
-
-        })();
-    </script>
+<script type="module" src="js/overlay.js"></script>
 
 </body>
 </html>
