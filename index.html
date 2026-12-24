@@ -18,15 +18,14 @@
     <nav class="tabs" aria-label="Main sections">
       <button class="tab active" data-tab="live">Live Control</button>
       <button class="tab" data-tab="teams">Teams</button>
-      <button class="tab" data-tab="fixtures">Fixtures</button>
       <button class="tab" data-tab="broadcast">Broadcast</button>
       <button class="tab" data-tab="setup">Setup</button>
     </nav>
 
     <section id="tab-live" class="panel">
       <div class="section-head"><div><p class="eyebrow">ON AIR WORKSPACE</p><h1>Live match control</h1></div><span id="live-state" class="pill">No active match</span></div>
-      <div class="card setup-card">
-        <div class="card-title"><h2>Match selection</h2><span class="muted">Choose a fixture or create a quick match</span></div>
+      <div class="card setup-card" id="matchSelectionCard">
+        <div class="card-title"><h2>Match selection</h2><span class="muted">Choose teams for the live match</span><button type="button" id="openMatchSelection" class="btn small match-picker-trigger">Choose teams</button></div>
         <div class="field-grid">
           <label>Team A<select id="team-a"></select></label>
           <label>Team B<select id="team-b"></select></label>

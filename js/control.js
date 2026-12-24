@@ -259,7 +259,9 @@ function switchTab(name) {
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 document.querySelectorAll("[data-points]").forEach(b=>b.addEventListener("click",()=>score(b.dataset.team,b.dataset.points).catch(e=>toast(e.message))));
-$("start-match").addEventListener("click",()=>startMatch($("team-a").value,$("team-b").value,$("match-label").value,$("match-type").value).catch(e=>toast(e.message)));
+$("start-match").addEventListener("click",()=>startMatch($("team-a").value,$("team-b").value,$("match-label").value,$("match-type").value).then(()=>$("matchSelectionCard").classList.remove("picker-open")).catch(e=>toast(e.message)));
+$("openMatchSelection").addEventListener("click",()=>$("matchSelectionCard").classList.toggle("picker-open"));
+document.addEventListener("click",e=>{const card=$("matchSelectionCard");if(card?.classList.contains("picker-open")&&!card.contains(e.target))card.classList.remove("picker-open");});
 $("clear-match").addEventListener("click",async()=>{if(confirm("Clear the active match from OBS?")){await deleteDoc(activeRef);toast("Active match cleared.");}});
 $("undo-score").addEventListener("click",()=>undo().catch(e=>toast(e.message)));
 $("reset-scores").addEventListener("click",()=>resetScores().catch(e=>toast(e.message)));
@@ -295,6 +297,13 @@ $("copy-overlay").addEventListener("click",async()=>{
 $("overlay-url").textContent = new URL("overlay.html",location.href).href;
 
 $("save-broadcast-settings").addEventListener("click", () => saveBroadcastSettings().catch(e => toast(e.message)));
+$("live-half").addEventListener("change", async event => {
+  try {
+    const broadcast = { ...getBroadcastSettings(), half: event.target.value };
+    await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
+    toast(`${event.target.value === "2nd half" ? "Second" : "First"} half selected.`);
+  } catch (error) { toast(error.message); }
+});
 document.querySelectorAll("[data-display-mode]").forEach(button => button.addEventListener("click", () => setBroadcastMode(button.dataset.displayMode).catch(e => toast(e.message))));
 $("copy-broadcast-overlay").addEventListener("click", async () => {
   const url = new URL("overlay.html", location.href).href;
