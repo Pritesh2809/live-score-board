@@ -246,7 +246,7 @@ async function saveBroadcastSettings() {
   toast("Introduction details saved.");
 }
 async function setBroadcastMode(mode) {
-  if (!["intro", "scoreboard", "hidden"].includes(mode)) return;
+  if (!["intro", "miniIntro", "scoreboard", "hidden"].includes(mode)) return;
   if ((mode === "intro" || mode === "miniIntro") && (!active?.teamA || !active?.teamB)) return toast("Load a match before showing the introduction.");
   const broadcast = { ...getBroadcastSettings(), displayMode: mode };
   await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });

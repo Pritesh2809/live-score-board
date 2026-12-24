@@ -62,8 +62,6 @@ async function renderMatch(match) {
     const nameA = teamA?.name || "TEAM A", nameB = teamB?.name || "TEAM B";
     ui.team1Name.textContent = ui.introTeam1Name.textContent = nameA;
     ui.team2Name.textContent = ui.introTeam2Name.textContent = nameB;
-    ui.team1ShortName.textContent = teamA?.shortName || teamA?.short_name || teamA?.abbreviation || initials(nameA, "A");
-    ui.team2ShortName.textContent = teamB?.shortName || teamB?.short_name || teamB?.abbreviation || initials(nameB, "B");
     setLogo(ui.team1Logo, ui.team1Fallback, teamA?.logo, nameA, "A");
     setLogo(ui.team2Logo, ui.team2Fallback, teamB?.logo, nameB, "B");
     setLogo(ui.introTeam1Logo, ui.introTeam1Fallback, teamA?.logo, nameA, "A");
