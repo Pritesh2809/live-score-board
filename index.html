@@ -36,7 +36,16 @@
         <div class="actions"><button id="start-match" class="btn primary">Start / Load Match</button><button id="clear-match" class="btn danger ghost">Clear active match</button></div>
       </div>
 
-      <div class="card live-half-control"><label>Current half<select id="live-half"><option value="1st half">1st half</option><option value="2nd half">2nd half</option></select></label></div>
+      <div class="live-broadcast-controls">
+        <div class="live-mode-head"><strong>OBS display</strong><span class="muted">Tap to switch live</span></div>
+        <div class="live-mode-grid">
+          <button class="live-mode" data-display-mode="scoreboard">Scoreboard</button>
+          <button class="live-mode" data-display-mode="miniIntro">Mini intro</button>
+          <button class="live-mode" data-display-mode="intro">Full intro</button>
+          <button class="live-mode" data-display-mode="hidden">Hide</button>
+        </div>
+        <label class="live-half-select">Half<select id="live-half"><option value="1st half">1st half</option><option value="2nd half">2nd half</option></select></label>
+      </div>
       <div class="score-grid">
         <article class="score-card team-a-card">
           <div class="team-head"><img id="live-logo-a" class="team-logo" alt=""><div><small>TEAM A</small><h2 id="live-name-a">Select a team</h2></div></div>
@@ -119,16 +128,6 @@
           <label>Match label (from active match)<input id="broadcast-match-label" disabled placeholder="Load a match in Live Control"></label>
         </div>
         <div class="actions"><button id="save-broadcast-settings" class="btn primary">Save introduction details</button></div>
-      </div>
-      <div class="card">
-        <div class="card-title"><h2>Choose what OBS displays</h2><span class="muted">Changes appear in real time</span></div>
-        <div class="broadcast-choice-grid">
-          <button class="broadcast-choice" data-display-mode="intro"><span class="broadcast-choice-icon">✦</span><strong>Match Introduction</strong><small>Full-screen team-versus graphic</small></button>
-          <button class="broadcast-choice" data-display-mode="miniIntro"><span class="broadcast-choice-icon">↔</span><strong>Mini Introduction</strong><small>Compact team-versus lower third</small></button>
-          <button class="broadcast-choice" data-display-mode="scoreboard"><span class="broadcast-choice-icon">▰</span><strong>Live Scoreboard</strong><small>Team names, logos and scores</small></button>
-          <button class="broadcast-choice" data-display-mode="hidden"><span class="broadcast-choice-icon">◌</span><strong>Hide Graphics</strong><small>Transparent camera feed</small></button>
-        </div>
-        <p class="hint">The introduction automatically uses the two teams selected in the active match. Add logos in the Teams tab for the full graphic.</p>
       </div>
       <div class="card">
         <h2>OBS browser source</h2>

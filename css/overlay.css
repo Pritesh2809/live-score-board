@@ -163,3 +163,16 @@ img[src]:not([src=""])+.logo-fallback{display:none}
 .broadcast-stage[data-mode="hidden"]>*{display:none!important}
 @media(max-width:700px){.mini-intro{width:94vw;height:68px;padding:0 8px}.mini-logo{width:42px;height:42px}.mini-name{font-size:clamp(14px,3vw,20px)}.mini-center{width:62px}.mini-center img{height:60%}}
 .intro-venue span{display:inline!important}.intro-venue::before{content:none!important}
+/* Mini intro mirrors scoreboard proportions and reveal, without score blocks. */
+.mini-intro{width:calc(1660*var(--u));left:calc(50% - 830*var(--u));height:calc(150*var(--u));bottom:calc(64*var(--u));padding:0;gap:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 calc(14*var(--u)) calc(18*var(--u)) #0008);animation:rise .8s var(--ease) both}
+.broadcast-stage[data-mode="miniIntro"] .mini-intro{display:grid!important;grid-template-columns:1fr calc(250*var(--u)) 1fr}
+.mini-team{position:relative;height:100%;overflow:hidden;padding:0 calc(24*var(--u));gap:calc(22*var(--u));background:linear-gradient(180deg,#ffffff2a,#0000 48%),linear-gradient(90deg,#ff6a00c9,#d9136f9c);border-bottom:calc(7*var(--u)) solid var(--gold);clip-path:polygon(calc(30*var(--u)) 0,100% 0,calc(100% - 30*var(--u)) 100%,0 100%);animation:wipeL .8s .2s var(--ease) both}
+.mini-team-right{justify-content:flex-end;flex-direction:row-reverse;background:linear-gradient(180deg,#ffffff2a,#0000 48%),linear-gradient(90deg,#6a2cd9a6,#0877ffcc);clip-path:polygon(0 0,calc(100% - 30*var(--u)) 0,100% 100%,calc(30*var(--u)) 100%);animation:wipeR .8s .2s var(--ease) both}
+.mini-logo{width:calc(136*var(--u));height:calc(136*var(--u));border:0;background:#fff;box-shadow:0 0 calc(20*var(--u)) #fff5}
+.mini-logo img{width:94%;height:94%;padding:3px}.mini-name{flex:1;font-size:calc(48*var(--u));font-style:italic;font-weight:800;text-shadow:0 2px 8px #0008}
+.mini-center{position:relative;z-index:2;width:auto;height:auto;align-self:stretch;margin:calc(-22*var(--u)) calc(-8*var(--u)) 0;display:grid;align-content:center;justify-items:center;gap:0;background:linear-gradient(#24388fcc,#0a1240e8);border-top:calc(5*var(--u)) solid var(--gold);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);box-shadow:inset 0 1px #fff8}
+.mini-center img{width:90%;height:calc(130*var(--u));object-fit:contain}.mini-center span{font-size:calc(24*var(--u));font-style:italic;color:var(--gold);line-height:.8}
+@media(max-width:700px){.mini-intro{width:94vw;left:3vw;height:68px;bottom:5%;padding:0;gap:0}.broadcast-stage[data-mode="miniIntro"] .mini-intro{grid-template-columns:1fr 72px 1fr}.mini-team{padding:0 7px;gap:6px;clip-path:none}.mini-logo{width:42px;height:42px}.mini-name{font-size:clamp(14px,3vw,20px)}.mini-center{margin:-5px 0 0}.mini-center img{height:42px}.mini-center span{font-size:8px}}
+/* Position fix: left is already calculated from the scoreboard canvas width. */
+.mini-intro{transform:none}
+@media(max-width:700px){.mini-intro{transform:none}}
