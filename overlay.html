@@ -1,62 +1,42 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RSP Kabaddi Broadcast Overlay</title>
-
-    <link rel="stylesheet" href="css/overlay.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSP Kabaddi Broadcast Overlay</title>
+  <link rel="stylesheet" href="css/overlay.css">
 </head>
 <body>
+  <main class="broadcast-stage" id="broadcastStage" data-mode="scoreboard">
+    <section class="scoreboard glass" id="scoreboard" aria-label="Live scoreboard">
+      <div class="team-section team-left">
+        <div class="team-logo-wrap"><img id="team1Logo" alt=""><span class="logo-fallback" id="team1Fallback">A</span></div>
+        <div class="team-details"><span class="team-kicker">HOME</span><div class="team-name" id="team1Name">TEAM A</div></div>
+        <div class="team-score" id="team1Score">00</div>
+      </div>
+      <div class="center-section"><img class="league-mark" src="css/KPR%20MILL%20Kabaddi.png" alt="KPR MILL Kabaddi"><span class="vs-label">VS</span></div>
+      <div class="team-section team-right">
+        <div class="team-score" id="team2Score">00</div>
+        <div class="team-details"><span class="team-kicker">AWAY</span><div class="team-name" id="team2Name">TEAM B</div></div>
+        <div class="team-logo-wrap"><img id="team2Logo" alt=""><span class="logo-fallback" id="team2Fallback">B</span></div>
+      </div>
+      <span class="scoreboard-half" id="scoreboardHalf">1ST HALF</span>
+      <div class="shine-effect" aria-hidden="true"></div>
+    </section>
 
-<div class="broadcast-stage">
-
-    <div class="scoreboard" id="scoreboard">
-
-        <!-- LEFT TEAM -->
-        <div class="team-section team-left">
-
-            <div class="team-logo-wrap">
-                <img id="team1Logo" src="" alt="Team 1 Logo">
-            </div>
-
-            <div class="team-details">
-                <div class="team-name" id="team1Name">TEAM ONE</div>
-            </div>
-
-            <div class="team-score" id="team1Score">00</div>
-
-        </div>
-
-        <!-- CENTER -->
-        <div class="center-section">
-            <div class="vs-label">VS</div>
-        </div>
-
-        <!-- RIGHT TEAM -->
-        <div class="team-section team-right">
-
-            <div class="team-score" id="team2Score">00</div>
-
-            <div class="team-details">
-                <div class="team-name" id="team2Name">TEAM TWO</div>
-            </div>
-
-            <div class="team-logo-wrap">
-                <img id="team2Logo" src="" alt="Team 2 Logo">
-            </div>
-
-        </div>
-
-        <div class="gold-line"></div>
-        <div class="shine-effect"></div>
-
-    </div>
-
-</div>
-
-<script type="module" src="js/overlay.js"></script>
-
+    <section class="intro glass" id="intro" aria-label="Match introduction">
+      <div class="intro-ambient" aria-hidden="true"></div>
+      <header class="intro-heading"><span class="eyebrow">RSP KABADDI</span><h1 id="tournamentTitle">TOURNAMENT</h1><span class="match-category" id="matchCategory">MATCH DAY</span></header>
+      <div class="intro-matchup">
+        <div class="intro-team intro-team-left"><div class="intro-logo"><img id="introTeam1Logo" alt=""><span class="logo-fallback" id="introTeam1Fallback">A</span></div><div class="intro-team-name" id="introTeam1Name">TEAM A</div></div>
+        <div class="intro-vs">VS</div>
+        <div class="intro-team intro-team-right"><div class="intro-logo"><img id="introTeam2Logo" alt=""><span class="logo-fallback" id="introTeam2Fallback">B</span></div><div class="intro-team-name" id="introTeam2Name">TEAM B</div></div>
+      </div>
+      <div class="half-indicator" id="halfIndicator">1ST HALF</div>
+      <footer class="intro-venue"><span>VENUE</span><strong id="venueName">RSP ARENA</strong></footer>
+      <div class="intro-sweep" aria-hidden="true"></div>
+    </section>
+  </main>
+  <script type="module" src="js/overlay.js"></script>
 </body>
 </html>

@@ -216,6 +216,7 @@ function renderBroadcastPanel() {
     "broadcast-title": settings.tournamentTitle,
     "broadcast-category": settings.category,
     "broadcast-venue": settings.venue,
+    "broadcast-half": settings.half || "1st half",
     "broadcast-match-label": active?.label || ""
   };
   Object.entries(fields).forEach(([id, value]) => {
@@ -234,7 +235,8 @@ async function saveBroadcastSettings() {
     ...current,
     tournamentTitle: $("broadcast-title").value.trim() || "RSP KABADDI",
     category: $("broadcast-category").value.trim() || "KABADDI",
-    venue: $("broadcast-venue").value.trim()
+    venue: $("broadcast-venue").value.trim(),
+    half: $("broadcast-half").value
   };
   await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
   toast("Introduction details saved.");
