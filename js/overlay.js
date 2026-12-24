@@ -3,11 +3,11 @@ import { doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.1
 
 const $ = id => document.getElementById(id);
 const ui = {
-  stage: $("broadcastStage"), scoreboard: $("scoreboard"), intro: $("intro"),
+  stage: $("broadcastStage"), scoreboard: $("scoreboard"), intro: $("intro"), miniIntro: $("miniIntro"),
   team1Name: $("team1Name"), team2Name: $("team2Name"), team1Score: $("team1Score"), team2Score: $("team2Score"),
   team1Logo: $("team1Logo"), team2Logo: $("team2Logo"), team1Fallback: $("team1Fallback"), team2Fallback: $("team2Fallback"),
   introTeam1Name: $("introTeam1Name"), introTeam2Name: $("introTeam2Name"), introTeam1Logo: $("introTeam1Logo"), introTeam2Logo: $("introTeam2Logo"),
-  introTeam1Fallback: $("introTeam1Fallback"), introTeam2Fallback: $("introTeam2Fallback"), tournamentTitle: $("tournamentTitle"), matchCategory: $("matchCategory"), venueName: $("venueName"), halfIndicator: $("halfIndicator"), scoreboardHalf: $("scoreboardHalf")
+  introTeam1Fallback: $("introTeam1Fallback"), introTeam2Fallback: $("introTeam2Fallback"), miniTeam1Name: $("miniTeam1Name"), miniTeam2Name: $("miniTeam2Name"), miniTeam1Logo: $("miniTeam1Logo"), miniTeam2Logo: $("miniTeam2Logo"), miniTeam1Fallback: $("miniTeam1Fallback"), miniTeam2Fallback: $("miniTeam2Fallback"), tournamentTitle: $("tournamentTitle"), broadcastEyebrow: $("broadcastEyebrow"), matchCategory: $("matchCategory"), venuePrefix: $("venuePrefix"), venueName: $("venueName"), halfIndicator: $("halfIndicator"), scoreboardHalf: $("scoreboardHalf")
 };
 let previousScores = { A: null, B: null };
 const teamCache = new Map();
@@ -46,10 +46,11 @@ async function getTeam(id) {
   return team;
 }
 function setMode(mode) {
-  const valid = ["intro", "scoreboard", "hidden"].includes(mode) ? mode : "scoreboard";
+  const valid = ["intro", "miniIntro", "scoreboard", "hidden"].includes(mode) ? mode : "scoreboard";
   ui.stage.dataset.mode = valid;
   ui.scoreboard.style.display = valid === "scoreboard" ? "flex" : "none";
   ui.intro.style.display = valid === "intro" ? "block" : "none";
+  ui.miniIntro.style.display = valid === "miniIntro" ? "flex" : "none";
 }
 async function renderMatch(match) {
   const version = ++renderVersion;
@@ -59,21 +60,29 @@ async function renderMatch(match) {
     const [teamA, teamB] = await Promise.all([getTeam(match.teamA), getTeam(match.teamB)]);
     if (version !== renderVersion) return;
     const nameA = teamA?.name || "TEAM A", nameB = teamB?.name || "TEAM B";
-    ui.team1Name.textContent = ui.introTeam1Name.textContent = shortName(teamA) || nameA;
-    ui.team2Name.textContent = ui.introTeam2Name.textContent = shortName(teamB) || nameB;
+    ui.team1Name.textContent = ui.introTeam1Name.textContent = nameA;
+    ui.team2Name.textContent = ui.introTeam2Name.textContent = nameB;
+    ui.team1ShortName.textContent = teamA?.shortName || teamA?.short_name || teamA?.abbreviation || initials(nameA, "A");
+    ui.team2ShortName.textContent = teamB?.shortName || teamB?.short_name || teamB?.abbreviation || initials(nameB, "B");
     setLogo(ui.team1Logo, ui.team1Fallback, teamA?.logo, nameA, "A");
     setLogo(ui.team2Logo, ui.team2Fallback, teamB?.logo, nameB, "B");
     setLogo(ui.introTeam1Logo, ui.introTeam1Fallback, teamA?.logo, nameA, "A");
     setLogo(ui.introTeam2Logo, ui.introTeam2Fallback, teamB?.logo, nameB, "B");
+    ui.miniTeam1Name.textContent = ui.introTeam1Name.textContent;
+    ui.miniTeam2Name.textContent = ui.introTeam2Name.textContent;
+    setLogo(ui.miniTeam1Logo, ui.miniTeam1Fallback, teamA?.logo, nameA, "A");
+    setLogo(ui.miniTeam2Logo, ui.miniTeam2Fallback, teamB?.logo, nameB, "B");
     currentTeams = key;
     const scoreA = Number(match.scoreA) || 0, scoreB = Number(match.scoreB) || 0;
     animateScore(ui.team1Score, previousScores.A, scoreA); animateScore(ui.team2Score, previousScores.B, scoreB);
     ui.team1Score.textContent = String(scoreA).padStart(2, "0"); ui.team2Score.textContent = String(scoreB).padStart(2, "0");
     previousScores = { A: scoreA, B: scoreB };
     const broadcast = match.broadcast || {};
+    ui.broadcastEyebrow.textContent = broadcast.eyebrow || "KPR MILL LIMITED";
     ui.tournamentTitle.textContent = broadcast.tournamentTitle || match.tournamentTitle || "RSP KABADDI";
-    ui.matchCategory.textContent = broadcast.matchCategory || match.matchCategory || match.category || "MATCH DAY";
-    ui.venueName.textContent = broadcast.venue || match.venue || "RSP ARENA";
+    ui.matchCategory.textContent = broadcast.category || match.matchCategory || match.category || "MATCH DAY";
+    ui.venuePrefix.textContent = broadcast.venuePrefix || "LIVE FROM";
+    ui.venueName.textContent = broadcast.venue || match.venue || "ARASUR";
     const half = broadcast.half || match.half || match.currentHalf || "1st half";
     ui.halfIndicator.textContent = String(half).toLowerCase().includes("2") ? "2ND HALF" : "1ST HALF";
     ui.scoreboardHalf.textContent = ui.halfIndicator.textContent;

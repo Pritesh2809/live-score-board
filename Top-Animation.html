@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KPR Mill logo overlay</title>
+<style>
+:root{
+  --logo: url("https://i.postimg.cc/dQGjK0Tc/kpr-mill-(1).png");
+  --width: 120px;   /* logo size */
+  --top: 45px;      /* distance from top */
+  --right: 45px;    /* distance from right */
+}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+.bug{position:fixed;top:var(--top);right:var(--right);width:var(--width);perspective:900px;
+  animation:enter 1.2s cubic-bezier(.2,.9,.25,1.25) both}
+.float{animation:float 4s ease-in-out 1.2s infinite}
+.flip{position:relative;animation:flip 7s ease-in-out 3s infinite}
+img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+/* light sweep, clipped to the logo's shape */
+.shine{position:absolute;inset:0;
+  -webkit-mask:var(--logo) center/100% 100% no-repeat;mask:var(--logo) center/100% 100% no-repeat;
+  background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) no-repeat;
+  background-size:300% 100%;background-position:100% 0;
+  animation:shine 3.5s ease-in-out 1.5s infinite}
+@keyframes enter{from{opacity:0;transform:translateX(130%) scale(.6)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(6px)}}
+@keyframes flip{0%,85%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes shine{0%{background-position:100% 0}30%,100%{background-position:0 0}}
+/* extra effects */
+.flip img{animation:glow 3s ease-in-out infinite}
+.bounce{position:relative;animation:bounce 8s ease-in-out 5s infinite}
+.ring{position:absolute;left:50%;top:50%;width:135%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:conic-gradient(transparent 55%,#ffd54a,#fff,transparent);
+  -webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93%);mask:radial-gradient(closest-side,transparent 92%,#000 93%);
+  animation:spin 3s linear infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}50%{filter:drop-shadow(0 0 14px #ffd54a)}}
+@keyframes bounce{0%,80%,100%{transform:none}84%{transform:scale(1.18,.88)}88%{transform:translateY(-14px) scale(.94,1.08)}92%{transform:scale(1.08,.94)}96%{transform:scale(.98,1.02)}}
+@keyframes spin{to{rotate:360deg}}
+/* LIVE badge, top-left */
+.live{position:fixed;top:45px;left:45px;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 14px;
+  background:#e50914;color:#fff;border-radius:8px;font:800 26px/1 "Segoe UI",Arial,sans-serif;letter-spacing:2px;
+  overflow:hidden;animation:liveIn .8s cubic-bezier(.2,.9,.25,1.25) both,livePulse 1.6s ease-out .8s infinite}
+.live i{width:14px;height:14px;border-radius:50%;background:#fff;animation:blink 1s ease-in-out infinite}
+.live::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-100%);animation:sweep 3s ease-in-out 1s infinite}
+@keyframes liveIn{from{opacity:0;transform:translateX(-150%)}}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(229,9,20,.8)}100%{box-shadow:0 0 0 18px rgba(229,9,20,0)}}
+@keyframes blink{50%{opacity:.2;transform:scale(.7)}}
+@keyframes sweep{40%,100%{transform:translateX(100%)}}
+/* kabaddi: raider lunging at the mid line + chant */
+.raid{margin-top:30px;text-align:center}
+.raid svg{width:90px;height:60px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #000)}
+.raider{animation:lunge 2s ease-in-out infinite}
+.chant{display:flex;flex-direction:column;font:900 italic 17px/1.1 "Arial Black",Arial,sans-serif;color:#ffd54a;text-shadow:0 2px 3px #000}
+.chant span{animation:chant 1s ease-in-out infinite}
+.chant span+span{animation-delay:.5s;color:#fff}
+@keyframes lunge{0%,100%{transform:translateX(-12px)}45%,60%{transform:translateX(14px)}}
+@keyframes chant{0%,100%{transform:scale(.85);opacity:.5}30%{transform:scale(1.1);opacity:1}}
+/* compact: covers less of the video */
+.bug,.live{zoom:.65}
+.raid{margin-top:22px;animation:peek 30s ease-in-out infinite both}
+@keyframes peek{0%,3%{opacity:0}5%,22%{opacity:1}25%,100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="live"><i></i>LIVE</div>
+<div class="bug">
+  <div class="float">
+    <div class="bounce">
+      <div class="ring"></div>
+    <div class="flip">
+      <img src="https://i.postimg.cc/dQGjK0Tc/kpr-mill-(1).png" alt="KPR Mill">
+      <div class="shine"></div>
+    </div>
+    </div>
+  </div>
+  <div class="raid">
+    <svg viewBox="0 0 90 60" aria-hidden="true">
+      <path d="M78 4V58" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+      <g class="raider" stroke="#ffd54a" stroke-width="6">
+        <circle cx="44" cy="11" r="7" fill="#ffd54a" stroke="none"/>
+        <path d="M40 20L30 37M30 37L48 42L50 56M30 37L18 47L4 54M38 24L54 29L68 22M38 24L24 24L14 15"/>
+      </g>
+    </svg>
+    <div class="chant"><span>KABADDI</span><span>KABADDI</span></div>
+  </div>
+</div>
+<script>
+const MILL_SECONDS = 20, TOURNAMENT_SECONDS = 8;
+const logos = ["https://i.postimg.cc/dQGjK0Tc/kpr-mill-(1).png", "https://i.postimg.cc/3xZKM231/KPR-MILL.png"];
+const bug = document.querySelector('.bug'), img = bug.querySelector('img'), shine = bug.querySelector('.shine');
+let current = 0, ready = false;
+const pre = new Image(); pre.onload = () => ready = true; pre.src = logos[1];
+function swap(){
+  if (!ready) return setTimeout(swap, 1000);
+  current = 1 - current;
+  bug.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}], {duration:350, easing:'ease-in'}).onfinish = () => {
+    img.src = logos[current];
+    img.alt = current ? 'Tournament logo' : 'KPR Mill';
+    shine.style.webkitMaskImage = shine.style.maskImage = `url("${logos[current]}")`;
+    bug.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}], {duration:350, easing:'ease-out'});
+  };
+  setTimeout(swap, (current ? TOURNAMENT_SECONDS : MILL_SECONDS) * 1000);
+}
+setTimeout(swap, MILL_SECONDS * 1000);
+</script>
+</body>
+</html>

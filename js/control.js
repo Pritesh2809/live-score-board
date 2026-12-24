@@ -213,17 +213,19 @@ function getBroadcastSettings() {
 function renderBroadcastPanel() {
   const settings = getBroadcastSettings();
   const fields = {
+    "broadcast-eyebrow": settings.eyebrow,
     "broadcast-title": settings.tournamentTitle,
     "broadcast-category": settings.category,
     "broadcast-venue": settings.venue,
-    "broadcast-half": settings.half || "1st half",
+    "broadcast-venue-prefix": settings.venuePrefix,
     "broadcast-match-label": active?.label || ""
   };
   Object.entries(fields).forEach(([id, value]) => {
     const field = $(id);
     if (field && document.activeElement !== field) field.value = value || "";
   });
-  const labels = { intro: "Match introduction", scoreboard: "Live scoreboard", hidden: "Graphics hidden" };
+  const labels = { intro: "Match introduction", miniIntro: "Mini introduction", scoreboard: "Live scoreboard", hidden: "Graphics hidden" };
+  const halfField = $("live-half"); if (halfField && document.activeElement !== halfField) halfField.value = settings.half || "1st half";
   if ($("broadcast-mode-status")) $("broadcast-mode-status").textContent = labels[settings.displayMode] || labels.scoreboard;
   document.querySelectorAll("[data-display-mode]").forEach(button => {
     button.classList.toggle("selected", button.dataset.displayMode === settings.displayMode);
@@ -233,20 +235,22 @@ async function saveBroadcastSettings() {
   const current = getBroadcastSettings();
   const broadcast = {
     ...current,
+    eyebrow: $("broadcast-eyebrow").value.trim() || "KPR MILL LIMITED",
     tournamentTitle: $("broadcast-title").value.trim() || "RSP KABADDI",
     category: $("broadcast-category").value.trim() || "KABADDI",
     venue: $("broadcast-venue").value.trim(),
-    half: $("broadcast-half").value
+    venuePrefix: $("broadcast-venue-prefix").value.trim() || "LIVE FROM",
+    half: $("live-half").value
   };
   await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
   toast("Introduction details saved.");
 }
 async function setBroadcastMode(mode) {
   if (!["intro", "scoreboard", "hidden"].includes(mode)) return;
-  if (mode === "intro" && (!active?.teamA || !active?.teamB)) return toast("Load a match before showing the introduction.");
+  if ((mode === "intro" || mode === "miniIntro") && (!active?.teamA || !active?.teamB)) return toast("Load a match before showing the introduction.");
   const broadcast = { ...getBroadcastSettings(), displayMode: mode };
   await setDoc(activeRef, { broadcast, updatedAt: serverTimestamp() }, { merge: true });
-  toast(mode === "intro" ? "Match introduction is now on OBS." : mode === "scoreboard" ? "Live scoreboard is now on OBS." : "OBS graphics hidden.");
+  toast(mode === "intro" ? "Match introduction is now on OBS." : mode === "miniIntro" ? "Mini introduction is now on OBS." : mode === "scoreboard" ? "Live scoreboard is now on OBS." : "OBS graphics hidden.");
 }
 
 function switchTab(name) {
